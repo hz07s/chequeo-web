@@ -1,0 +1,23 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Salidas locales: los reportes y la base contienen datos de negocios reales
+reportes/
+data/
+*.db
+
+.env
+.pytest_cache/
+.ruff_cache/
+
+# Lista personal de pendientes (no es parte del proyecto público)
+PENDIENTES.md
+docs/oferta.md

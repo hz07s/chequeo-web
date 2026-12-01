@@ -1,0 +1,40 @@
+[project]
+name = "chequeo-web"
+version = "0.1.0"
+description = "Automatic audit of a local business website: mobile, contact, speed, security and SEO, with a plain-language PDF report."
+readme = "README.md"
+authors = [
+    { name = "Hernan Andy Choquehuanca Zapana", email = "139631689+hz07s@users.noreply.github.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "beautifulsoup4>=4.15.0",
+    "jinja2>=3.1.6",
+    "requests>=2.34.2",
+    "selenium>=4.54.0",
+]
+
+[project.scripts]
+chequeo-web = "chequeo_web:main"
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tests"]
+addopts = "--import-mode=importlib -ra --strict-markers"
+markers = ["navegador: abre Chrome real con Selenium (se salta con SIN_NAVEGADOR=1)"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]

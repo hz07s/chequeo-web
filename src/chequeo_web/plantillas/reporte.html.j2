@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Chequeo Web · {{ a.negocio }}</title>
+<style>
+  :root {
+    --tinta: #1d2330; --suave: #5b6475; --linea: #e3e6ec; --fondo: #f6f7f9;
+    --ok: #1a7f37; --aviso: #b35900; --falla: #c62828; --omitido: #8a92a3;
+    --nivel: {{ color_nivel }};
+  }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+         color: var(--tinta); margin: 0; font-size: 10.5pt; line-height: 1.45; }
+  h1, h2, h3 { margin: 0; line-height: 1.2; }
+  h2 { font-size: 13pt; margin: 22px 0 10px; padding-bottom: 4px; border-bottom: 2px solid var(--linea); }
+  .marca { font-size: 9pt; letter-spacing: .08em; text-transform: uppercase; color: var(--suave); }
+  .cabecera { display: flex; justify-content: space-between; align-items: center; gap: 24px; }
+  .cabecera h1 { font-size: 20pt; margin: 4px 0; }
+  .url { color: var(--suave); word-break: break-all; }
+  .anillo { width: 130px; height: 130px; border-radius: 50%; flex: none;
+            background: conic-gradient(var(--nivel) {{ a.puntaje or 0 }}%, var(--linea) 0);
+            display: grid; place-items: center; }
+  .anillo > div { width: 100px; height: 100px; border-radius: 50%; background: #fff;
+                  display: grid; place-items: center; text-align: center; }
+  .anillo b { font-size: 28pt; line-height: 1; }
+  .anillo span { font-size: 8pt; color: var(--suave); }
+  .veredicto { margin-top: 14px; padding: 12px 14px; background: var(--fondo);
+               border-left: 4px solid var(--nivel); border-radius: 4px; }
+  .veredicto b { color: var(--nivel); }
+  table.categorias { width: 100%; border-collapse: collapse; }
+  .cambio { margin-top: 10px; padding: 12px 14px; border: 1px solid var(--linea); border-radius: 6px; }
+  .cambio h3 { font-size: 11pt; margin-bottom: 6px; }
+  .cambio ul { margin: 4px 0 0; padding-left: 18px; }
+  .sube { color: var(--ok); font-weight: 700; } .baja { color: var(--falla); font-weight: 700; }
+  .categorias td { padding: 5px 0; vertical-align: middle; }
+  .categorias td:first-child { width: 120px; font-weight: 600; }
+  .categorias td:last-child { width: 60px; text-align: right; color: var(--suave); }
+  .barra { height: 10px; background: var(--linea); border-radius: 5px; overflow: hidden; margin: 0 12px; }
+  .barra > i { display: block; height: 100%; border-radius: 5px; }
+  .urgente { padding: 10px 12px; border: 1px solid var(--linea); border-radius: 6px; margin-bottom: 8px;
+             break-inside: avoid; }
+  .urgente .n { display: inline-block; width: 20px; height: 20px; border-radius: 50%; background: var(--falla);
+                color: #fff; text-align: center; font-size: 9pt; line-height: 20px; margin-right: 6px; }
+  .capturas { display: flex; gap: 16px; align-items: flex-start; break-inside: avoid; }
+  .capturas figure { margin: 0; text-align: center; color: var(--suave); font-size: 9pt; }
+  .capturas img { border: 1px solid var(--linea); border-radius: 6px; display: block; margin-bottom: 4px; }
+  .movil img { width: 150px; }
+  .escritorio img { width: 420px; }
+  .hallazgo { display: flex; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--linea); break-inside: avoid; }
+  .icono { flex: none; width: 22px; height: 22px; border-radius: 50%; color: #fff; font-weight: 700;
+           text-align: center; line-height: 22px; font-size: 10pt; }
+  .ok .icono { background: var(--ok); } .aviso .icono { background: var(--aviso); }
+  .falla .icono { background: var(--falla); } .omitido .icono { background: var(--omitido); }
+  .hallazgo p { margin: 2px 0 0; color: var(--suave); }
+  .hallazgo .hacer { color: var(--tinta); }
+  .ok .titulo, .omitido .titulo { font-weight: 400; } .titulo { font-weight: 600; }
+  .pts { margin-left: auto; flex: none; color: var(--suave); font-size: 9pt; white-space: nowrap; }
+  .categoria { break-inside: avoid-page; }
+  .cierre { margin-top: 24px; padding: 14px 16px; background: var(--tinta); color: #fff; border-radius: 6px;
+            break-inside: avoid; }
+  .cierre p { margin: 4px 0 0; color: #cfd5e1; }
+  .nota { margin-top: 14px; font-size: 8.5pt; color: var(--suave); }
+</style>
+</head>
+<body>
+
+<header class="cabecera">
+  <div>
+    <div class="marca">Chequeo Web · reporte de tu página</div>
+    <h1>{{ a.negocio }}</h1>
+    <div class="url">{{ a.url_final }}</div>
+    <div class="url">Revisado el {{ fecha }}</div>
+  </div>
+  <div class="anillo" role="img" aria-label="Puntaje {{ a.puntaje }} de 100">
+    <div><div><b>{{ a.puntaje if a.puntaje is not none else "—" }}</b><br><span>de 100</span></div></div>
+  </div>
+</header>
+
+<div class="veredicto">
+  <b>{{ a.nivel }}.</b>
+  {% if n_problemas == 0 %}
+    Tu página cumple todo lo que revisamos. ¡Bien hecho!
+  {% else %}
+    Encontramos {{ n_problemas }} {{ "cosa" if n_problemas == 1 else "cosas" }} por mejorar{% if n_fallas %}, {{ n_fallas }} de ellas {{ "importante" if n_fallas == 1 else "importantes" }}{% endif %}.
+    Cada una le cuesta clientes a tu negocio, y casi todas se arreglan rápido.
+  {% endif %}
+</div>
+
+{% if comp %}
+<div class="cambio">
+  <h3>Desde el chequeo anterior ({{ fecha_anterior }})</h3>
+  {% set d = comp.diferencia %}
+  {% if d is not none %}
+    Puntaje: {{ comp.puntaje_anterior }} → {{ comp.puntaje_actual }}
+    {% if d > 0 %}<span class="sube">(+{{ d }})</span>{% elif d < 0 %}<span class="baja">({{ d }})</span>{% else %}(sin cambios){% endif %}
+  {% endif %}
+  {% if comp.resueltos %}<div style="margin-top:6px"><b>Lo que mejoró:</b><ul>{% for t in comp.resueltos %}<li>{{ t }}</li>{% endfor %}</ul></div>{% endif %}
+  {% if comp.nuevos %}<div style="margin-top:6px"><b class="baja">Problemas nuevos:</b><ul>{% for t in comp.nuevos %}<li>{{ t }}</li>{% endfor %}</ul></div>{% endif %}
+  {% if not comp.resueltos and not comp.nuevos %}<p style="margin:4px 0 0">No hubo cambios en las revisiones.</p>{% endif %}
+</div>
+{% endif %}
+
+<h2>Resultado por área</h2>
+<table class="categorias">
+  {% for c in categorias %}
+  <tr>
+    <td>{{ c.nombre }}</td>
+    <td><div class="barra"><i style="width: {{ c.puntaje or 0 }}%; background: {{ c.color }}"></i></div></td>
+    <td>{{ c.puntaje if c.puntaje is not none else "—" }}/100</td>
+  </tr>
+  {% endfor %}
+</table>
+
+{% if urgentes %}
+<h2>Lo más urgente</h2>
+{% for h in urgentes %}
+<div class="urgente">
+  <span class="n">{{ loop.index }}</span><b>{{ h.titulo }}</b>
+  {% if h.recomendacion %}<p class="hacer">→ {{ h.recomendacion }}</p>{% endif %}
+</div>
+{% endfor %}
+{% endif %}
+
+{% if captura_movil or captura_escritorio %}
+<h2>Así ven tu página tus clientes</h2>
+<div class="capturas">
+  {% if captura_movil %}<figure class="movil"><img src="data:image/png;base64,{{ captura_movil }}" alt="Página en un celular">En el celular</figure>{% endif %}
+  {% if captura_escritorio %}<figure class="escritorio"><img src="data:image/png;base64,{{ captura_escritorio }}" alt="Página en una computadora">En la computadora</figure>{% endif %}
+</div>
+{% endif %}
+
+<h2>Detalle de la revisión</h2>
+{% for categoria, hallazgos in a.por_categoria().items() %}
+<section class="categoria">
+  <h3 style="margin: 14px 0 2px; font-size: 11pt">{{ categoria.value }}</h3>
+  {% for h in hallazgos %}
+  <div class="hallazgo {{ h.estado.value }}">
+    <div class="icono" aria-label="{{ h.estado.value }}">{{ iconos[h.estado.value] }}</div>
+    <div>
+      <div class="titulo">{{ h.titulo }}</div>
+      {% if h.estado.value in ("falla", "aviso") %}
+        {% if h.detalle %}<p>{{ h.detalle }}</p>{% endif %}
+        {% if h.recomendacion %}<p class="hacer"><b>Qué hacer:</b> {{ h.recomendacion }}</p>{% endif %}
+      {% endif %}
+    </div>
+    <div class="pts">{% if h.estado.value != "omitido" %}{{ h.puntos|round|int }}/{{ h.maximo|round|int }}{% endif %}</div>
+  </div>
+  {% endfor %}
+</section>
+{% endfor %}
+
+{% if contacto %}
+<div class="cierre">
+  <b>¿Quieres que lo dejemos listo?</b>
+  <p>Podemos corregir estos puntos o hacerte una página nueva, rápida y pensada para celular. {{ contacto }}</p>
+</div>
+{% endif %}
+
+<p class="nota">
+  Revisión automática hecha el {{ fecha }} desde una conexión en Perú, simulando un celular
+  de {{ ancho_movil }} px de ancho. Los tiempos de carga cambian según la conexión y la hora.
+  {% if not a.con_navegador %}Esta vez no se usó navegador: el celular y la velocidad no se midieron y no cuentan en el puntaje.{% endif %}
+</p>
+</body>
+</html>
